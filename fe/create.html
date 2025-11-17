@@ -1,0 +1,43 @@
+<form id="studentForm">
+    <input type="text" name="nama" placeholder="Masukkan nama"><br>
+    <span class="error nama" style="color: red;"></span><br>
+
+    <input type="text" name="nim" placeholder="Masukkan NIM"><br>
+    <span class="error nim" style="color: red;"></span><br>
+
+    <button type="submit">Kirim</button>
+</form>
+
+<style>
+    .input-error {
+        border: 2px solid red !important;
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#studentForm').on('submit', function (e) {
+        e.preventDefault();
+        let formData = new FormData(this);
+
+        // Reset error
+        $('.error').text('');
+        $('input').removeClass('input-error');
+
+        $.ajax({
+            url: 'http://localhost/kampus/tesbe/be/proses.php',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            error: function (xhr) {
+                let res = JSON.parse(xhr.responseText);
+
+                Object.entries(res.errors).forEach(([key, msg]) => {
+                    $(`.error.${key}`).text(msg);
+                    $(`input[name="${key}"]`).addClass('input-error');
+                });
+            }
+        });
+    });
+</script>
